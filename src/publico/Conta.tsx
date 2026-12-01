@@ -19,50 +19,14 @@ function Campo({ rotulo, children, largo, ajuda }: { rotulo: string; children: (
   )
 }
 
-/** Entrar / Criar conta: o mesmo palco de estúdio com o Jetour da entrada da equipa (/login), com textos do cliente. */
-function Moldura({ titulo, sobre, texto, children }: { titulo: string; sobre: string; texto?: string; children: ReactNode }) {
+function Moldura({ titulo, sobre, children }: { titulo: string; sobre: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-      {/* nada aqui cria grupo de empilhamento, para o «multiply» fundir o fundo branco da imagem */}
-      <section className="palco-exterior relative isolate hidden overflow-hidden lg:block" aria-hidden="true">
-        <p className="pointer-events-none absolute -left-[2vw] bottom-[4%] select-none font-display text-[13vw] font-bold uppercase leading-none tracking-tighter text-tinta/[0.04]">
-          Jetour
-        </p>
-        <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 45% 50% at 50% 62%, rgb(224 38 47 / 0.22), transparent 70%)' }} />
-        <div className="linha-luz absolute inset-x-0 top-0" />
-        <div className="foco-estudio pointer-events-none absolute -inset-x-[10%] top-[18%] -bottom-[10%]" />
-        <div className="pointer-events-none absolute bottom-[14%] left-1/2 aspect-square w-[78%] origin-bottom"
-          style={{ transform: 'translateX(-50%) perspective(900px) rotateX(78deg)' }}>
-          <div className="plataforma plataforma-gira absolute inset-0" />
-        </div>
-        <div className="pedestal pointer-events-none absolute inset-x-[16%] bottom-[16%] h-16" />
-        <img src="/showroom/hero-jetour-vermelho.webp" alt="" draggable={false}
-          className="imagem-estudio balanco absolute left-[6%] top-[40%] h-[48%] w-[88%] object-contain"
-          style={{ transform: 'perspective(1400px) rotateY(var(--balanco))' }} />
-        <div className="banner-entrada relative px-12 pt-14 xl:px-16">
-          <p className={sobretitulo}>Área do cliente</p>
-          <h2 className="mt-4 max-w-xl font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight text-tinta xl:text-6xl">
-            A sua próxima viatura, acompanhada de perto.
-          </h2>
-          <div className="mt-6 flex max-w-xl flex-wrap gap-2">
-            {['Propostas', 'Compras', 'Pedidos ao stand', 'Os seus dados'].map((item) => (
-              <span key={item} className="vidro rounded-full px-4 py-1.5 text-xs font-medium text-tinta/75">{item}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="relative isolate flex items-center justify-center px-4 py-12 sm:px-8">
-        <div className="palco-exterior absolute inset-0 -z-10 lg:hidden" />
-        <div className="w-full max-w-md">
-          <p className={sobretitulo}>{sobre}</p>
-          <h1 className="mt-3 font-display text-4xl font-bold uppercase tracking-tight text-tinta">{titulo}</h1>
-          <span className="mt-4 block h-0.5 w-12 bg-acento" />
-          {texto && <p className="mt-4 text-sm text-tinta/55">{texto}</p>}
-          <div className="mt-8">{children}</div>
-        </div>
-      </section>
-    </div>
+    <section className="mx-auto w-full max-w-xl px-4 py-16 lg:py-24">
+      <p className={sobretitulo}>{sobre}</p>
+      <h1 className="mt-3 font-display text-4xl font-bold uppercase leading-none tracking-tight text-tinta">{titulo}</h1>
+      <span className="mt-5 block h-0.5 w-14 bg-acento" />
+      <div className="mt-8 rounded-2xl border border-tinta/[0.07] bg-base-900 p-6 sm:p-8">{children}</div>
+    </section>
   )
 }
 
@@ -97,7 +61,7 @@ export function EntrarConta() {
   }
 
   return (
-    <Moldura sobre="Bem-vindo" titulo="Entrar" texto="Entre na sua conta para acompanhar propostas, compras e pedidos.">
+    <Moldura sobre="Área do cliente" titulo="Entrar">
       <form onSubmit={enviar} className="grid gap-4">
         <Campo rotulo="E-mail">{(id) =>
           <input id={id} type="email" required autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={campoPub} />}
@@ -145,8 +109,9 @@ export function RegistarConta() {
 
   const mudar = (campo: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [campo]: e.target.value })
   return (
-    <Moldura sobre="Novo cliente" titulo="Criar conta" texto="Com uma conta acompanha as suas propostas, compras e pedidos, e não precisa de repetir os seus contactos.">
-      <form onSubmit={enviar} className="grid gap-4 sm:grid-cols-2">
+    <Moldura sobre="Área do cliente" titulo="Criar conta">
+      <p className="text-sm text-tinta/60">Com uma conta acompanha as suas propostas, compras e pedidos, e não precisa de repetir os seus contactos.</p>
+      <form onSubmit={enviar} className="mt-6 grid gap-4 sm:grid-cols-2">
         <Campo rotulo="Nome completo *" largo>{(id) =>
           <input id={id} required minLength={2} autoComplete="name" value={f.nome} onChange={mudar('nome')} className={campoPub} />}
         </Campo>
