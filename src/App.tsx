@@ -18,8 +18,6 @@ import LayoutPublico from './publico/LayoutPublico'
 import Home from './publico/Home'
 import { Compramos, Contactos, Empresa, Intermediacao, ViaturasPublico } from './publico/Paginas'
 import ViaturaDetalhe from './publico/Showroom'
-import { ContaProvider } from './publico/ContaContext'
-import { AreaCliente, EntrarConta, RegistarConta } from './publico/Conta'
 import { pode } from './lib/perfis'
 
 function RotaProtegida() {
@@ -52,7 +50,7 @@ export default function App() {
   return (
     <Routes>
       {/* Site público */}
-      <Route element={<SiteProvider><ContaProvider><LayoutPublico /></ContaProvider></SiteProvider>}>
+      <Route element={<SiteProvider><LayoutPublico /></SiteProvider>}>
         <Route index element={<Home />} />
         <Route path="/empresa" element={<Empresa />} />
         <Route path="/viaturas" element={<ViaturasPublico />} />
@@ -60,10 +58,6 @@ export default function App() {
         <Route path="/intermediacao" element={<Intermediacao />} />
         <Route path="/compramos" element={<Compramos />} />
         <Route path="/contactos" element={<Contactos />} />
-        {/* Área do cliente */}
-        <Route path="/conta" element={<AreaCliente />} />
-        <Route path="/conta/entrar" element={<EntrarConta />} />
-        <Route path="/conta/registar" element={<RegistarConta />} />
       </Route>
 
       {/* Área reservada */}

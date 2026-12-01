@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom'
 import { Camera, Clock, Mail, MapPin, Menu, MessageCircle, MessagesSquare, Phone, UserRound, X } from 'lucide-react'
 import { linkWhatsapp, useSite } from './SiteContext'
 import { BotaoTema, Logotipo, useTema } from './tema'
-import { useConta } from './ContaContext'
 
 // O lucide-react 1.x já não tem ícones de marcas: usamos ícones genéricos para o Facebook e o Instagram.
 const Facebook = MessagesSquare
@@ -52,7 +51,6 @@ export default function LayoutPublico() {
   const [tema, mudarTema] = useTema()
   const { pathname } = useLocation()
   const noShowroom = useMatch('/viaturas/:id')
-  const { cliente } = useConta()
   const c = site.config
 
   useEffect(() => {
@@ -83,21 +81,10 @@ export default function LayoutPublico() {
               </a>
             )}
             <BotaoTema tema={tema} onMudar={mudarTema} />
-            {/* Área do cliente: «Entrar» sem sessão; com sessão, o nome do cliente (a equipa entra pelo rodapé) */}
-            {cliente ? (
-              <Link to="/conta" title="A minha conta"
-                className="flex h-10 items-center gap-2 rounded-full border border-tinta/15 pl-1.5 pr-4 text-sm font-semibold text-tinta/80 transition hover:border-tinta/40 hover:text-tinta">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-acento text-xs font-bold text-branco">
-                  {cliente.nome.trim().charAt(0).toUpperCase()}
-                </span>
-                <span className="hidden sm:inline">{cliente.nome.split(' ')[0]}</span>
-              </Link>
-            ) : (
-              <Link to="/conta/entrar" title="Entrar ou criar conta"
-                className="flex h-10 items-center gap-2 rounded-full border border-tinta/15 px-3 text-sm font-semibold text-tinta/75 transition hover:border-tinta/40 hover:text-tinta sm:px-4">
-                <UserRound className="h-[18px] w-[18px]" /> <span className="hidden sm:inline">Entrar</span>
-              </Link>
-            )}
+            <Link to="/login" aria-label="Área reservada" title="Área reservada"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-tinta/15 text-tinta/75 transition hover:border-tinta/40 hover:text-tinta">
+              <UserRound className="h-[18px] w-[18px]" />
+            </Link>
             <button type="button" onClick={() => setMenu((v) => !v)} aria-label="Menu" aria-expanded={menu}
               className="flex h-10 w-10 items-center justify-center rounded-full text-tinta/80 hover:bg-tinta/5 lg:hidden">
               {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

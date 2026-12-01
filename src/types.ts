@@ -53,10 +53,6 @@ export interface Cliente {
   telefone?: string | null
   endereco?: string | null
   data_criacao?: string
-  // área do cliente no site
-  tem_conta?: boolean
-  registo_online?: boolean | null
-  ultimo_acesso?: string | null
 }
 
 export interface ViaturaResumo {

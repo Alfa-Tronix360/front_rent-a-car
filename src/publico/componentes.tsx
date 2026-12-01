@@ -2,8 +2,6 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, CarFront, CheckCircle2, Fuel, Gauge, Settings2 } from 'lucide-react'
 import { api } from '../lib/api'
-import { contaApi } from '../lib/conta'
-import { useConta } from './ContaContext'
 import { capa, reduzida } from '../lib/cloudinary'
 import { fmtKz } from '../lib/format'
 import { ilustrativasDe } from '../lib/ilustrativas'
@@ -102,18 +100,12 @@ export function FormContacto({ tipo, viaturaId, titulo, comViatura, extra, mensa
   extra?: ReactNode
   mensagemInicial?: string
 }) {
-  // cliente com sessão: os contactos vêm da conta e o pedido fica na área do cliente
-  const { cliente } = useConta()
-  const [f, setF] = useState({
-    nome: cliente?.nome ?? '', telefone: cliente?.telefone ?? '', email: cliente?.email ?? '',
-    mensagem: mensagemInicial, dados_viatura: '',
-  })
+  const [f, setF] = useState({ nome: '', telefone: '', email: '', mensagem: mensagemInicial, dados_viatura: '' })
   const [estado, setEstado] = useState<'' | 'a_enviar' | 'enviado'>('')
   const [erro, setErro] = useState('')
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
-    if (estado === 'a_enviar') return
     setErro('')
     if (!f.telefone.trim() && !f.email.trim()) {
       setErro('Indique um telefone ou um email para o contactarmos.')
@@ -121,9 +113,8 @@ export function FormContacto({ tipo, viaturaId, titulo, comViatura, extra, mensa
     }
     try {
       setEstado('a_enviar')
-      const corpo = { tipo, viatura_id: viaturaId, nome: f.nome.trim(), telefone: f.telefone.trim() || null,
-        email: f.email.trim() || null, mensagem: f.mensagem.trim() || null, dados_viatura: f.dados_viatura.trim() || null }
-      await (cliente ? contaApi.contacto(corpo) : api.publico.contacto(corpo))
+      await api.publico.contacto({ tipo, viatura_id: viaturaId, nome: f.nome.trim(), telefone: f.telefone.trim() || null,
+        email: f.email.trim() || null, mensagem: f.mensagem.trim() || null, dados_viatura: f.dados_viatura.trim() || null })
       setEstado('enviado')
     } catch (error) {
       setErro(error instanceof Error ? error.message : 'Não foi possível enviar. Tente novamente.')
@@ -138,13 +129,6 @@ export function FormContacto({ tipo, viaturaId, titulo, comViatura, extra, mensa
         <div>
           <p className="font-display text-lg font-semibold uppercase tracking-wide text-tinta">Pedido enviado</p>
           <p className="mt-1 text-sm text-tinta/60">Obrigado. A nossa equipa entra em contacto consigo brevemente.</p>
-          {cliente ? (
-            <Link to="/conta" className="mt-3 inline-block text-sm font-semibold text-acento-claro hover:underline">Acompanhe-o na sua conta</Link>
-          ) : (
-            <p className="mt-3 text-sm text-tinta/55">
-              <Link to="/conta/registar" className="font-semibold text-acento-claro hover:underline">Crie uma conta</Link> para acompanhar os seus pedidos e propostas.
-            </p>
-          )}
         </div>
       </div>
     )

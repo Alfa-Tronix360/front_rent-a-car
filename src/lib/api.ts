@@ -127,9 +127,6 @@ export const api = {
     listar: () => request<Cliente[]>('/clientes'),
     criar: (payload: Partial<Cliente>) => request<Cliente>('/clientes', json('POST', payload)),
     atualizar: (id: string, payload: Partial<Cliente>) => request<Cliente>(`/clientes/${id}`, json('PUT', payload)),
-    /** Dá (ou repõe) o acesso do cliente à área do cliente no site, com uma senha inicial. */
-    darAcesso: (id: string, password: string) => request<Cliente>(`/clientes/${id}/acesso`, json('PUT', { password })),
-    retirarAcesso: (id: string) => request<Cliente>(`/clientes/${id}/acesso`, json('DELETE')),
     eliminar: (id: string) => request<{ ok: boolean }>(`/clientes/${id}`, json('DELETE')),
   },
 

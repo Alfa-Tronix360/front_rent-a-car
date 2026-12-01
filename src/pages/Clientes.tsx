@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Globe, KeyRound, Pencil, Plus, Search, Trash2, UserRound, UserX } from 'lucide-react'
+import { Pencil, Plus, Search, Trash2, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '../lib/api'
 import type { Cliente } from '../types'
@@ -41,9 +41,6 @@ export default function Clientes() {
   const [editando, setEditando] = useState<Cliente | null>(null)
   const [formulario, setFormulario] = useState<Formulario>(formularioVazio)
   const [aGuardar, setAGuardar] = useState(false)
-  // acesso à área do cliente no site
-  const [acesso, setAcesso] = useState<Cliente | null>(null)
-  const [senhaInicial, setSenhaInicial] = useState('')
 
   async function carregar() {
     try {
@@ -127,53 +124,6 @@ export default function Clientes() {
     }
   }
 
-  function abrirAcesso(cliente: Cliente) {
-    if (!cliente.email) {
-      toast.error('Indique primeiro o e-mail do cliente (Editar): é com ele que entra no site.')
-      return
-    }
-    setSenhaInicial('')
-    setAcesso(cliente)
-  }
-
-  async function darAcesso(evento: FormEvent) {
-    evento.preventDefault()
-    if (!acesso || aGuardar) return
-    if (senhaInicial.length < 8) {
-      toast.error('A senha inicial tem de ter pelo menos 8 caracteres.')
-      return
-    }
-    try {
-      setAGuardar(true)
-      await api.clientes.darAcesso(acesso.id, senhaInicial)
-      toast.success(`Acesso criado. ${acesso.nome} entra no site com ${acesso.email} e a senha indicada.`)
-      setAcesso(null)
-      await carregar()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Erro ao criar o acesso')
-    } finally {
-      setAGuardar(false)
-    }
-  }
-
-  function retirarAcesso(cliente: Cliente) {
-    toast(`Retirar o acesso de "${cliente.nome}" à área do cliente?`, {
-      description: 'O cliente deixa de poder entrar no site. Os dados mantêm-se.',
-      action: {
-        label: 'Retirar',
-        onClick: async () => {
-          try {
-            await api.clientes.retirarAcesso(cliente.id)
-            toast.success('Acesso retirado.')
-            await carregar()
-          } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Erro ao retirar o acesso')
-          }
-        },
-      },
-    })
-  }
-
   function eliminar(cliente: Cliente) {
     toast(`Eliminar o cliente "${cliente.nome}"?`, {
       description: 'Esta ação não pode ser desfeita.',
@@ -244,7 +194,6 @@ export default function Clientes() {
                 <th className="px-5 py-3 font-medium">Documento</th>
                 <th className="px-5 py-3 font-medium">Contacto</th>
                 <th className="px-5 py-3 font-medium">Endereço</th>
-                <th className="px-5 py-3 font-medium">Conta no site</th>
                 <th className="px-5 py-3 text-right font-medium">Ações</th>
               </tr>
             </thead>
@@ -271,16 +220,6 @@ export default function Clientes() {
                   </td>
                   <td className="px-5 py-3 text-slate-600">{cliente.endereco ?? '—'}</td>
                   <td className="px-5 py-3">
-                    {cliente.tem_conta ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700"
-                        title={cliente.ultimo_acesso ? `Último acesso: ${new Date(cliente.ultimo_acesso).toLocaleString('pt-PT')}` : 'Ainda não entrou'}>
-                        <Globe className="h-3 w-3" /> {cliente.registo_online ? 'Registou-se no site' : 'Activa'}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-slate-400">Sem conta</span>
-                    )}
-                  </td>
-                  <td className="px-5 py-3">
                     <div className="flex justify-end gap-1">
                       {tem(usuario, 'clientes.gerir') && (<button
                         type="button"
@@ -290,19 +229,6 @@ export default function Clientes() {
                       >
                         <Pencil className="h-4 w-4" />
                       </button>)}
-                      {tem(usuario, 'clientes.gerir') && (cliente.tem_conta ? (
-                        <button type="button" onClick={() => retirarAcesso(cliente)}
-                          className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600"
-                          title="Retirar acesso ao site">
-                          <UserX className="h-4 w-4" />
-                        </button>
-                      ) : (
-                        <button type="button" onClick={() => abrirAcesso(cliente)}
-                          className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600"
-                          title="Dar acesso ao site">
-                          <KeyRound className="h-4 w-4" />
-                        </button>
-                      ))}
                       {tem(usuario, 'clientes.eliminar') && (
                       <button
                         type="button"
@@ -321,26 +247,6 @@ export default function Clientes() {
           </table>
         </div>
       )}
-
-      <Modal
-        open={acesso !== null}
-        onClose={() => setAcesso(null)}
-        title="Dar acesso à área do cliente"
-        subtitle={acesso ? `${acesso.nome} vai entrar no site com o e-mail ${acesso.email}` : ''}
-      >
-        <form onSubmit={darAcesso} className="space-y-4">
-          <div>
-            <label className={labelCls}>Senha inicial *</label>
-            <input type="text" value={senhaInicial} onChange={(e) => setSenhaInicial(e.target.value)} className={campoCls}
-              placeholder="Pelo menos 8 caracteres" minLength={8} required autoComplete="off" />
-            <p className="mt-1 text-xs text-slate-500">Comunique a senha ao cliente; ele pode mudá-la na sua conta.</p>
-          </div>
-          <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-            <button type="button" onClick={() => setAcesso(null)} className={btnSecundario}>Cancelar</button>
-            <button type="submit" disabled={aGuardar} className={btnPrimario}>{aGuardar ? 'A criar...' : 'Criar acesso'}</button>
-          </div>
-        </form>
-      </Modal>
 
       <Modal
         open={modalAberto}
